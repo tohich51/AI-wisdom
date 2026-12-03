@@ -18,6 +18,16 @@ def podman(*args):
     return subprocess.check_output(["podman", *args], text=True, timeout=15).strip()
 
 
+def verify_product_image(container, image, expected_id):
+    # Podman can retain both the local and registry manifest digest for
+    # one image, especially when it is pushed and pulled by the same engine.
+    running_id, image_name = podman(
+        "inspect", "--format", "{{.Image}} {{.ImageName}}", container,
+    ).split()
+    if running_id != expected_id or image_name != image:
+        raise ValueError("running container does not use the accepted registry image")
+
+
 def main(url, app, revision, image, deployment):
     url = url.rstrip("/")
     with urlopen(Request(url + "/readyz", headers={"Cache-Control": "no-cache"}), timeout=15) as res:
@@ -54,10 +64,9 @@ def main(url, app, revision, image, deployment):
         found[service] = container_id
     if set(found) != PRODUCT_SERVICES | INFRASTRUCTURE:
         raise ValueError("production service set does not match the approved topology")
+    expected_id = podman("image", "inspect", "--format", "{{.Id}}", image)
     for service in sorted(PRODUCT_SERVICES):
-        digest = podman("inspect", "--format", "{{.ImageDigest}}", found[service])
-        if digest != image.rsplit("@", 1)[-1]:
-            raise ValueError("unexpected image digest for " + service)
+        verify_product_image(found[service], image, expected_id)
     print(json.dumps({"deployment": deployment, "sha": revision, "image": image,
                       "public_ready": True, "mcp_anonymous": 401}))
 
