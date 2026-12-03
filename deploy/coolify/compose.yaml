@@ -81,7 +81,15 @@ services:
     mem_limit: 512m
     cpus: 1
     healthcheck:
-      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=3).close()"]
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          request = urllib.request.Request('http://127.0.0.1:8080/readyz',
+          headers={'Host': 'ai-wisdom.150-241-115-134.sslip.io'});
+          urllib.request.urlopen(request, timeout=3).close()
       interval: 10s
       timeout: 5s
       retries: 12
