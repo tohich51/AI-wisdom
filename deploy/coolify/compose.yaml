@@ -11,6 +11,7 @@ services:
   pkb-postgres:
     image: docker.io/library/postgres@sha256:1a66d744c1b459e13b05a8fca341da84cb63383e99ce262210efee5a319d4551
     user: "70:70"
+    init: true
     restart: unless-stopped
     env_file: /srv/ai-wisdom-coolify/runtime/config/postgres.env
     volumes:
@@ -19,7 +20,7 @@ services:
     memswap_limit: 768m
     cpus: 1
     pids_limit: 256
-    security_opt: [no-new-privileges:true]
+    security_opt: [no-new-privileges:true, apparmor=ai-wisdom-postgres]
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER:-postgres}"']
       interval: 5s
