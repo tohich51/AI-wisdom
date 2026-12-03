@@ -10,6 +10,25 @@ spec = importlib.util.spec_from_file_location(
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 
+verifier_spec = importlib.util.spec_from_file_location(
+    "coolify_verify_release", Path(__file__).with_name("verify-release.py")
+)
+verifier = importlib.util.module_from_spec(verifier_spec)
+verifier_spec.loader.exec_module(verifier)
+
+
+class RuntimeVerificationTests(TestCase):
+    @patch.object(verifier, "podman")
+    def test_container_must_match_both_registry_reference_and_image_id(self, podman):
+        image = "127.0.0.1:19450/ai-wisdom@sha256:" + "a" * 64
+        podman.return_value = "expected-id " + image
+        verifier.verify_product_image("gateway", image, "expected-id")
+        with self.assertRaises(ValueError):
+            verifier.verify_product_image("gateway", image, "unexpected-id")
+        podman.return_value = "expected-id localhost/ai-wisdom:latest"
+        with self.assertRaises(ValueError):
+            verifier.verify_product_image("gateway", image, "expected-id")
+
 
 class ReleaseTests(TestCase):
     def setUp(self):
