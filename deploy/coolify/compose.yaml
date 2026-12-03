@@ -49,6 +49,8 @@ services:
   pkb-openviking:
     image: ${AIW_OPENVIKING_IMAGE:?Set the patched OpenViking image by digest}
     restart: unless-stopped
+    environment:
+      OPENVIKING_CONFIG_FILE: /etc/openviking/ov.conf
     volumes:
       - /srv/ai-wisdom-coolify/runtime/config/openviking/ov.conf:/etc/openviking/ov.conf:ro
       - /srv/ai-wisdom-coolify/runtime/data/openviking:/data
@@ -89,10 +91,10 @@ services:
     command: [model-runner]
     env_file: /srv/ai-wisdom-coolify/runtime/config/model-runner.env
     volumes:
-      - /home/kb-inspect/.mmx:/home/kb-inspect/.mmx
-      - /home/kb-inspect/.local/bin/node:/home/kb-inspect/.local/bin/node:ro
-      - /home/kb-inspect/.local/bin/mmx-subscription:/home/kb-inspect/.local/bin/mmx-subscription:ro
-      - /home/kb-inspect/.local/share/ai-wisdom-tools:/home/kb-inspect/.local/share/ai-wisdom-tools:ro
+      - /srv/ai-wisdom-coolify/runtime/tools/.mmx:/home/kb-inspect/.mmx
+      - /srv/ai-wisdom-coolify/runtime/tools/node:/home/kb-inspect/.local/bin/node:ro
+      - /srv/ai-wisdom-coolify/runtime/tools/mmx-subscription:/home/kb-inspect/.local/bin/mmx-subscription:ro
+      - /srv/ai-wisdom-coolify/runtime/tools/ai-wisdom-tools:/home/kb-inspect/.local/share/ai-wisdom-tools:ro
     mem_limit: 768m
     cpus: 0.5
 
