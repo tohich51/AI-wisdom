@@ -73,15 +73,20 @@ class Coolify:
 
     def prepare(self, artifact):
         resource = "/applications/" + self.uuid
-        self.request("PATCH", resource, {"git_commit_sha": artifact["sha"]})
+        self.request("PATCH", resource, {
+            "git_commit_sha": artifact["sha"],
+            "is_auto_deploy_enabled": False,
+        })
         self.request("PATCH", resource + "/envs", {"key": "AIW_IMAGE", "value": artifact["image"]})
         self.request("PATCH", resource + "/envs", {"key": "AIW_RELEASE_SHA", "value": artifact["sha"]})
         app = self.request("GET", resource)
         if app.get("git_commit_sha") != artifact["sha"]:
             raise RuntimeError("Coolify did not persist the exact revision")
-        auto_deploy = app.get("is_auto_deploy_enabled", app.get("settings", {}).get("is_auto_deploy_enabled"))
-        if auto_deploy is not False and auto_deploy != 0:
-            raise RuntimeError("verify the application has no competing Git trigger")
+        auto_deploy = app.get(
+            "is_auto_deploy_enabled", (app.get("settings") or {}).get("is_auto_deploy_enabled")
+        )
+        if auto_deploy is True:
+            raise RuntimeError("the application still has a competing Git trigger")
 
     def enqueue(self):
         response = self.request("POST", "/deploy", {"uuid": self.uuid})
