@@ -51,6 +51,7 @@ services:
     restart: unless-stopped
     environment:
       OPENVIKING_CONFIG_FILE: /etc/openviking/ov.conf
+      OPENVIKING_WITH_BOT: "0"
     volumes:
       - /srv/ai-wisdom-coolify/runtime/config/openviking/ov.conf:/etc/openviking/ov.conf:ro
       - /srv/ai-wisdom-coolify/runtime/data/openviking:/data
