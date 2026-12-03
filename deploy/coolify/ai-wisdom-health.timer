@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the AI Wisdom PostgreSQL and gateway containers
+
+[Timer]
+OnBootSec=1s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+Unit=ai-wisdom-health.service
+
+[Install]
+WantedBy=timers.target

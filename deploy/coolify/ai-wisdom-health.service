@@ -1,0 +1,9 @@
+[Unit]
+Description=Run AI Wisdom container healthchecks on the Xorek Podman socket
+
+[Service]
+Type=oneshot
+Environment=CONTAINER_HOST=unix:///run/gadalnya-coolify-build/podman.sock
+EnvironmentFile=/etc/ai-wisdom-coolify/health.env
+ExecStart=/bin/bash /srv/ai-wisdom-coolify/health/check.sh
+TimeoutStartSec=15s

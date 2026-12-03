@@ -1,6 +1,6 @@
 # AI Wisdom on Xorek Podman and Coolify
 
-Use the existing AI Wisdom Coolify project and its Xorek Podman Apps destination. Provision one Compose Application. Set the build pack to Docker Compose, the Compose path to `/deploy/coolify/compose.yaml`, and the repository to `tohich51/AI-wisdom`. Disable Git auto-deploy and preview deploys. The Xorek release timer is the single release trigger after cutover.
+Use the existing AI Wisdom Coolify project and its Xorek Podman Apps destination. Provision one Compose Application. Set the build pack to Docker Compose, enable Raw Compose to preserve the per-service host `env_file` paths, set the Compose path to `/deploy/coolify/compose.yaml`, and use repository `tohich51/AI-wisdom`. Disable Git auto-deploy and preview deploys. The Xorek release timer is the single release trigger after cutover.
 
 ## Stage
 
@@ -8,6 +8,7 @@ Use the existing AI Wisdom Coolify project and its Xorek Podman Apps destination
 - Set `AIW_IMAGE` and `AIW_OPENVIKING_IMAGE` to those digest references and `AIW_RELEASE_SHA` to the full commit. Prepare `/srv/ai-wisdom-coolify/runtime/config` and `/srv/ai-wisdom-coolify/runtime/data` with ownership verified against the target Podman UID mapping. Coolify validates volume sources before interpolation. Keep the model-tool mounts under the approved `/home/kb-inspect` paths.
 - Reserve ports 19380, 19381, 19384 and 19385 on host loopback. Keep the current Caddy hosts, Keycloak issuer and registered redirect URIs. The Compose network uses the existing `pkb-*` hostnames for internal connections. Translate host-local upstreams only where the live settings require it. The hook uses the private code and environment from the active hook, under `gadalnya-index.py` and `gadalnya-index.env`.
 - Load `ai-wisdom-postgres.apparmor` on the Xorek Podman Apps host with `apparmor_parser`. It retains the Podman default restrictions and permits signals between PostgreSQL processes under the same workload profile when crun stacks its label.
+- Install `health-check.sh` as `/srv/ai-wisdom-coolify/health/check.sh` and the two `ai-wisdom-health` units in systemd. Set `AIW_APPLICATION_UUID` in `/etc/ai-wisdom-coolify/health.env` before enabling the timer. This runs the declared health checks on the application socket. The default Podman healthcheck units use a different storage root on Xorek.
 - The default profile runs the gateway and infrastructure without queue or index writers. For production enable `COMPOSE_PROFILES=writers` after the source writers have stopped. The continuous indexer profile requires a separately approved writer configuration.
 
 ## Transfer ownership
