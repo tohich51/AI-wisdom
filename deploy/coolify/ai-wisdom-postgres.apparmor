@@ -10,6 +10,7 @@ profile ai-wisdom-postgres flags=(attach_disconnected,mediate_deleted) {
   umount,
 
   signal (receive) peer=unconfined,
+  signal (receive) set=(int,term,kill) peer=crun,
   signal (send,receive) peer=ai-wisdom-postgres,
   # crun stacks its label on this workload on Xorek.
   signal (send,receive) peer="ai-wisdom-postgres//&crun",
