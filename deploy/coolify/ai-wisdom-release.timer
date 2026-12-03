@@ -1,0 +1,10 @@
+[Unit]
+Description=Observe accepted AI Wisdom main revisions
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=30s
+Unit=ai-wisdom-release.service
+
+[Install]
+WantedBy=timers.target

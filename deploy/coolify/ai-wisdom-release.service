@@ -1,0 +1,14 @@
+[Unit]
+Description=AI Wisdom Coolify release from accepted GitHub main
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/ai-wisdom-coolify
+Environment=CONTAINER_HOST=unix:///run/gadalnya-coolify-build/podman.sock
+Environment=REGISTRY_AUTH_FILE=/srv/ai-wisdom-registry/auth.json
+LoadCredential=coolify-token:/etc/ai-wisdom-coolify/coolify-token
+ExecStart=/usr/bin/python3 /srv/ai-wisdom-coolify/controller/release.py /etc/ai-wisdom-coolify/release.json
+UMask=0077
+TimeoutStartSec=45min
